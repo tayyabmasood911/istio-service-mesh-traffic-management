@@ -18,7 +18,7 @@
 
 ## :memo: Executive Summary
 
-**Istio Service Mesh Traffic Management** delivers an enterprise-grade production engineering implementation for mission-critical cloud-native workloads. Designed to achieve **99.99% availability**, zero-trust cryptographic mutual TLS (mTLS), intelligent progressive canary traffic shifting, outlier-driven circuit breaking, and complete L7 telemetry.
+**Istio Service Mesh Traffic Management** provides sample Kubernetes and Istio manifests for mutual TLS (mTLS), canary traffic shifting (90/10 split and header routing), outlier detection, and L7 authorization policies.
 
 Key operational outcomes:
 - **Zero-Trust Network Architecture:** Enforces strict mTLS across all pod-to-pod communications with automated x509 certificate issuance and rotation via Istiod.
@@ -86,10 +86,9 @@ The following diagram illustrates the enterprise traffic flow from edge ingress 
 |   `-- images/
 |       |-- architecture-white.jpg   # High-resolution architectural diagram
 |       `-- architecture.svg         # Detailed vector topology blueprint
-|-- scripts/
-|   `-- healthcheck.sh               # Component health validation script
 |-- tests/
-|   `-- test_validation.py           # Integrity test suite
+|   `-- test_validation.py           # YAML and routing cross-reference tests
+|-- api-service-deployments.yaml     # Sample api-service v1/v2 Deployments and Service
 |-- authorization-policy.yaml        # Zero-trust L7 RBAC access rules
 |-- destination-rule.yaml            # Subsets, connection pool & outlier detection
 |-- gateway.yaml                     # Ingress gateway with TLS 1.3 termination
@@ -129,7 +128,14 @@ kubectl create namespace default --dry-run=client -o yaml | kubectl apply -f -
 kubectl label namespace default istio-injection=enabled --overwrite
 ```
 
-### 2. Apply Ingress Gateway & TLS Termination
+### 2. Deploy Sample `api-service` Workloads (v1 & v2)
+Deploy the backing `api-service-v1`, `api-service-v2` Deployments and the shared `api-service` Service on port 8080:
+
+```bash
+kubectl apply -f api-service-deployments.yaml
+```
+
+### 3. Apply Ingress Gateway & TLS Termination
 Provision the edge ingress gateway with automated HTTP-to-HTTPS redirection and TLS 1.3 termination:
 
 ```bash
